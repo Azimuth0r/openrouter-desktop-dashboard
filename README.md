@@ -38,6 +38,8 @@ If you prefer to run the Python script directly or modify the code:
 2. Install the requirements: `pip install -r requirements.txt` (on macOS/Linux, also `pip install keyring` so API keys are stored securely).
 3. Run the application: `python or_dashboard.py`
 
+**macOS notes:** the widget needs Python with Tk 8.6 or newer. The Command Line Tools Python 3.9 ships with the older Tk 8.5, which does not render correctly in Dark Mode (labels and fields can appear blank); use a python.org installer or a Homebrew/conda Python with Tk 8.6+. On macOS the window is pinned to the light appearance so the light theme stays legible, and API keys are stored in the login Keychain via `keyring`.
+
 ## Customizing Model Colors
 If you want the dashboard to perfectly match the colors in your OpenRouter web portal, simply open `or_dashboard.py` in a text editor and update the hex codes in the `CUSTOM_MODEL_COLORS` dictionary before running or compiling the script.
 

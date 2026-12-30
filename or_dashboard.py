@@ -144,6 +144,18 @@ def is_protected_storage_value(stored):
     return stored.startswith(DPAPI_PREFIX) or stored == KEYRING_MARKER
 
 
+def prefer_light_appearance(window):
+    """macOS: pin a window to light aqua so the light theme stays legible in Dark Mode."""
+    if sys.platform != "darwin":
+        return
+    try:
+        # macOS needs an idled window before its appearance can be changed.
+        window.update_idletasks()
+        window.tk.call("tk::unsupported::MacWindowStyle", "appearance", window._w, "aqua")
+    except Exception:
+        pass
+
+
 def delete_secret(stored, account):
     """Removes any platform-side secret (keyring) associated with an account."""
     if (stored or "").strip() != KEYRING_MARKER:
@@ -380,6 +392,7 @@ def fetch_balance(api_key):
 class OpenRouterDashboard(tk.Tk):
     def __init__(self):
         super().__init__()
+        prefer_light_appearance(self)
 
         # --- Window Configuration ---
         self.title("OR Usage & Balance")
@@ -450,6 +463,7 @@ class OpenRouterDashboard(tk.Tk):
     def open_settings(self):
         """Opens a modal manager for adding, renaming, removing, and switching accounts."""
         settings_win = tk.Toplevel(self)
+        prefer_light_appearance(settings_win)
         settings_win.title("Accounts")
         settings_win.geometry("380x250")
         settings_win.attributes("-topmost", True)
@@ -463,21 +477,21 @@ class OpenRouterDashboard(tk.Tk):
 
         names = self.store.names()
 
-        tk.Label(form, text="Saved accounts:", bg="#f4f4f5", font=("Segoe UI", 9)).grid(row=0, column=0, sticky="w", pady=(0, 8))
+        tk.Label(form, text="Saved accounts:", bg="#f4f4f5", fg="#333333", font=("Segoe UI", 9)).grid(row=0, column=0, sticky="w", pady=(0, 8))
         account_select_var = tk.StringVar(value=self.store.active or (names[0] if names else ""))
         account_select = ttk.Combobox(
             form, textvariable=account_select_var, values=names, state="readonly", width=20
         )
         account_select.grid(row=0, column=1, sticky="ew", padx=(8, 0), pady=(0, 8))
 
-        tk.Label(form, text="Account name:", bg="#f4f4f5", font=("Segoe UI", 9)).grid(row=1, column=0, sticky="w", pady=(0, 8))
+        tk.Label(form, text="Account name:", bg="#f4f4f5", fg="#333333", font=("Segoe UI", 9)).grid(row=1, column=0, sticky="w", pady=(0, 8))
         name_var = tk.StringVar()
-        name_entry = tk.Entry(form, textvariable=name_var, width=24)
+        name_entry = tk.Entry(form, textvariable=name_var, width=24, bg="#ffffff", fg="#333333", insertbackground="#333333")
         name_entry.grid(row=1, column=1, sticky="ew", padx=(8, 0), pady=(0, 8))
 
-        tk.Label(form, text="Management API key:", bg="#f4f4f5", font=("Segoe UI", 9)).grid(row=2, column=0, sticky="w", pady=(0, 4))
+        tk.Label(form, text="Management API key:", bg="#f4f4f5", fg="#333333", font=("Segoe UI", 9)).grid(row=2, column=0, sticky="w", pady=(0, 4))
         key_var = tk.StringVar()
-        tk.Entry(form, textvariable=key_var, width=24, show="*").grid(row=2, column=1, sticky="ew", padx=(8, 0), pady=(0, 4))
+        tk.Entry(form, textvariable=key_var, width=24, show="*", bg="#ffffff", fg="#333333", insertbackground="#333333").grid(row=2, column=1, sticky="ew", padx=(8, 0), pady=(0, 4))
 
         tk.Label(
             form, text="Leave the key blank to keep the saved key.", bg="#f4f4f5",
